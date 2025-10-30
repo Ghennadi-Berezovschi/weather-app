@@ -1,0 +1,45 @@
+<!-- src/main/webapp/WEB-INF/templates/users/list.html -->
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Users</title></head>
+<body>
+<h1>Users</h1>
+
+<div th:if="${msg}" th:text="${msg}" style="margin:8px 0; color:green;"></div>
+
+<table border="1" cellpadding="6">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Login</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="u : ${allUsers}">
+        <td th:text="${u.id}">1</td>
+        <td th:text="${u.login}">alice</td>
+        <td>
+            <a th:href="@{|/users/${u.id}|}">View</a>
+            &nbsp;|&nbsp;
+            <a th:href="@{|/users/${u.id}/update|}">Update</a>
+            &nbsp;|&nbsp;
+            <form th:action="@{|/users/${u.id}/delete|}" method="post" style="display:inline;">
+                <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
+                <button type="submit" onclick="return confirm('Delete this user?');">Delete</button>
+            </form>
+
+        </td>
+
+    </tr>
+    </tbody>
+</table>
+
+<p>
+    <a th:href="@{/register(next='/users',autoLogin=false)}">Add new user</a>
+</p>
+
+</body>
+</html>

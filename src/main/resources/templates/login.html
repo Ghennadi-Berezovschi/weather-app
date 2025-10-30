@@ -1,0 +1,35 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"><title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<h1>Enter your login and password</h1>
+
+<form th:action="@{/login}" method="post" th:object="${loginForm}">
+    <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
+    <div th:if="${#fields.hasGlobalErrors()}">
+        <ul>
+            <li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+        </ul>
+    </div>
+
+    <div>
+        <label for="login">Login</label>
+        <input id="login" type="text" th:field="*{login}" autocomplete="username">
+        <div th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></div>
+    </div>
+
+    <div>
+        <label for="password">Password</label>
+        <input id="password" type="password" th:field="*{password}" autocomplete="current-password">
+        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+    </div>
+
+    <button type="submit">Sign in</button>
+</form>
+
+<p>No account? <a th:href="@{/register}">Register</a></p>
+</body>
+</html>

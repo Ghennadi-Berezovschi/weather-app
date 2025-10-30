@@ -1,0 +1,95 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root { --ink:#111827; --muted:#6b7280; --line:#d1d5db; }
+        body{font-family:system-ui,Arial,sans-serif;margin:24px;color:var(--ink)}
+        a{color:#2563eb;text-decoration:none} a:hover{text-decoration:underline}
+        .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+        input,button{padding:8px;border-radius:6px;border:1px solid #ccc}
+        input[type="number"]{width:160px}
+        button{border:0;background:#111827;color:#fff;cursor:pointer}
+        button:hover{filter:brightness(1.05)}
+        hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+        .muted{color:var(--muted)}
+        .alert{padding:10px;border-radius:8px;margin:12px 0;border:1px solid}
+        .alert.ok{background:#ecfdf5;border-color:#10b981}
+        .alert.err{background:#fef2f2;border-color:#ef4444}
+        table{border-collapse:collapse;width:100%;max-width:960px}
+        th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+        th{background:#f9fafb}
+        .actions{white-space:nowrap}
+    </style>
+</head>
+<body>
+
+<h1>Welcome!</h1>
+<p>Логин: <span th:text="${user.login}">login</span></p>
+
+<p>
+    <a th:href="@{/users}">Back to users list</a>
+</p>
+
+<form th:action="@{/logout}" method="post" style="margin-bottom:20px">
+    <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
+    <button type="submit">Logout</button>
+</form>
+
+<!-- Flash messages -->
+<div th:if="${msg}" class="alert ok" th:text="${msg}">Saved</div>
+<div th:if="${err}" class="alert err" th:text="${err}">Error</div>
+
+<hr/>
+
+<h2>My locations</h2>
+<p class="muted">Locations count:
+    <span th:text="${myLocations != null ? myLocations.size() : 0}">0</span>
+</p>
+
+<div th:if="${myLocations == null or #lists.isEmpty(myLocations)}" class="muted" style="margin-bottom:8px">
+    <em>No locations yet.</em>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Lat</th>
+        <th>Lon</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- ВАЖНО: имена полей соответствуют record Location(locationId, userId, locationName, latitude, longitude) -->
+    <tr th:each="l : ${myLocations}">
+        <td th:text="${l.locationId}">1</td>
+        <td th:text="${l.locationName}">Name</td>
+        <td th:text="${#numbers.formatDecimal(l.latitude, 1, 6)}">0.000000</td>
+        <td th:text="${#numbers.formatDecimal(l.longitude,1, 6)}">0.000000</td>
+        <td class="actions">
+            <form th:action="@{|/locations/${l.locationId}/delete|}" method="post" style="display:inline">
+                <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
+                <input type="hidden" name="next" value="/profile">
+                <button type="submit" onclick="return confirm('Delete this location?')">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<h3 style="margin-top:24px">Add location</h3>
+<form th:action="@{/locations}" method="post" class="row">
+    <input type="text"   name="locationName" placeholder="Name (e.g. Paris)" required>
+    <input type="number" name="latitude"  step="0.000001" min="-90"  max="90"   placeholder="Lat" required>
+    <input type="number" name="longitude" step="0.000001" min="-180" max="180"  placeholder="Lon" required>
+    <input type="hidden" name="next" value="/profile"><!-- чтобы вернуться сюда после POST -->
+    <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
+    <button type="submit">Save location</button>
+</form>
+
+</body>
+</html>
