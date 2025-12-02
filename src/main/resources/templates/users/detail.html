@@ -5,23 +5,101 @@
     <title>User</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        :root { --ink:#111827; --muted:#6b7280; --line:#d1d5db; }
-        body{font-family:system-ui,Arial,sans-serif;margin:24px;color:var(--ink)}
-        a{color:#2563eb;text-decoration:none} a:hover{text-decoration:underline}
-        .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-        input,button{padding:8px;border-radius:6px;border:1px solid #ccc}
-        input[type="number"]{width:160px}
-        button{border:0;background:#111827;color:#fff;cursor:pointer}
-        button:hover{filter:brightness(1.05)}
-        hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-        .muted{color:var(--muted)}
-        table{border-collapse:collapse;width:100%;max-width:860px}
-        th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
-        th{background:#f9fafb}
-        .actions{white-space:nowrap}
-        .alert{padding:10px;border-radius:8px;margin:12px 0;border:1px solid}
-        .alert.ok{background:#ecfdf5;border-color:#10b981}
-        .alert.err{background:#fef2f2;border-color:#ef4444}
+        :root {
+            --ink: #111827;
+            --muted: #6b7280;
+            --line: #d1d5db;
+        }
+
+        body {
+            font-family: system-ui, Arial, sans-serif;
+            margin: 24px;
+            color: var(--ink);
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        input, button {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        input[type="number"] {
+            width: 160px;
+        }
+
+        button {
+            border: 0;
+            background: #111827;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.05);
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid var(--line);
+            margin: 20px 0;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            max-width: 860px;
+        }
+
+        th, td {
+            border: 1px solid var(--line);
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        .actions {
+            white-space: nowrap;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border: 1px solid;
+        }
+
+        .alert.ok {
+            background: #ecfdf5;
+            border-color: #10b981;
+        }
+
+        .alert.err {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
     </style>
 </head>
 <body>
@@ -36,32 +114,27 @@
     <a th:href="@{|/users/${user.id}/update|}">Update</a>
 </p>
 
-<!-- Logout (если есть сессия/CSRF) -->
-<form th:if="${session.CSRF_TOKEN != null}" th:action="@{/logout}" method="post" style="margin-bottom:16px">
+<!-- Logout, если в сессии есть CSRF -->
+<form th:if="${session.CSRF_TOKEN != null}"
+      th:action="@{/logout}" method="post" style="margin-bottom:16px">
     <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
     <button type="submit">Logout</button>
 </form>
 
-<!-- FLASH MESSAGES -->
+
 <div th:if="${msg}" class="alert ok" th:text="${msg}">Saved</div>
 <div th:if="${err}" class="alert err" th:text="${err}">Error</div>
 
 <hr/>
 
-<!-- Мои локации (текущего залогиненного пользователя) -->
-<h2>My locations</h2>
+<h2>User locations</h2>
 
-<!-- Подсказка, если не залогинен -->
-<div th:if="${session.CSRF_TOKEN == null}" class="muted" style="margin-bottom:8px">
-    <em>Log in to manage your locations.</em>
-</div>
-
-<!-- Пустое состояние -->
-<div th:if="${myLocations == null or #lists.isEmpty(myLocations)}" class="muted" style="margin-bottom:8px">
+<div th:if="${userLocations == null or #lists.isEmpty(userLocations)}"
+     class="muted" style="margin-bottom:8px">
     <em>No locations yet.</em>
 </div>
 
-<table>
+<table th:if="${userLocations != null and !#lists.isEmpty(userLocations)}">
     <thead>
     <tr>
         <th>ID</th>
@@ -72,32 +145,49 @@
     </tr>
     </thead>
     <tbody>
-    <!-- record Location(int locationId, int userId, String locationName, BigDecimal latitude, BigDecimal longitude) -->
-    <tr th:each="l : ${myLocations}">
+    <tr th:each="l : ${userLocations}">
         <td th:text="${l.locationId}">1</td>
         <td th:text="${l.locationName}">Name</td>
         <td th:text="${#numbers.formatDecimal(l.latitude, 1, 6)}">0.000000</td>
-        <td th:text="${#numbers.formatDecimal(l.longitude,1, 6)}">0.000000</td>
+        <td th:text="${#numbers.formatDecimal(l.longitude, 1, 6)}">0.000000</td>
         <td class="actions">
-            <form th:action="@{|/locations/${l.locationId}/delete|}" method="post" style="display:inline">
+            <!-- Погода -->
+            <a th:href="@{|/weather/current?lat=${l.latitude}&lon=${l.longitude}|}">
+                Weather
+            </a>
+            &nbsp;|&nbsp;
+
+            <form th:action="@{|/locations/${l.locationId}/delete|}"
+                  method="post" style="display:inline">
                 <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
-                <!-- вернуться на эту же карточку -->
-                <input type="hidden" name="next" th:value="${nextUrl != null ? nextUrl : '/users/' + user.id}">
-                <button type="submit" onclick="return confirm('Delete this location?')">Delete</button>
+                <!-- Владелец локации (этот пользователь) -->
+                <input type="hidden" name="ownerId" th:value="${user.id}">
+                <!-- Куда вернуться после удаления -->
+                <input type="hidden" name="next"
+                       th:value="${nextUrl != null ? nextUrl : '/users/' + user.id}">
+                <button type="submit"
+                        onclick="return confirm('Delete this location?')">
+                    Delete
+                </button>
             </form>
         </td>
     </tr>
     </tbody>
 </table>
 
-<!-- Форма добавления локации (видна только если залогинен) -->
-<h3 style="margin-top:24px" th:if="${session.CSRF_TOKEN != null}">Add location</h3>
-<form th:if="${session.CSRF_TOKEN != null}" th:action="@{/locations}" method="post" class="row">
-    <input type="text"   name="locationName" placeholder="Name (e.g. Paris)" required>
-    <input type="number" name="latitude"  step="0.000001" min="-90"  max="90"   placeholder="Lat" required>
-    <input type="number" name="longitude" step="0.000001" min="-180" max="180"  placeholder="Lon" required>
-    <!-- вернуться на эту страницу после POST -->
-    <input type="hidden" name="next" th:value="${nextUrl != null ? nextUrl : '/users/' + user.id}">
+<h3 style="margin-top:24px">Add location</h3>
+<form th:action="@{/locations}" method="post" class="row">
+    <input type="text" name="locationName" placeholder="Name (e.g. Paris)" required>
+    <input type="number" name="latitude" step="any" min="-90" max="90"
+           placeholder="Lat" required>
+    <input type="number" name="longitude" step="any" min="-180" max="180"
+           placeholder="Lon" required>
+
+
+    <input type="hidden" name="ownerId" th:value="${user.id}">
+
+    <input type="hidden" name="next"
+           th:value="${nextUrl != null ? nextUrl : '/users/' + user.id}">
     <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
     <button type="submit">Save location</button>
 </form>

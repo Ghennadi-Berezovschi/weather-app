@@ -17,34 +17,41 @@ public class LocationWebController {
         this.locations = locations;
     }
 
-    /** Добавление новой локации */
+
     @PostMapping
     public String create(
-            @RequestAttribute(name = "currentUserId", required = false) Integer userId,
+            @RequestAttribute(name = "currentUserId", required = false) Integer currentUserId,
+            @RequestParam(value = "ownerId", required = false) Integer ownerId,
             @RequestParam("locationName") String locationName,
             @RequestParam("latitude") BigDecimal latitude,
             @RequestParam("longitude") BigDecimal longitude,
             @RequestParam(value = "next", required = false) String next
     ) {
-        if (userId == null) return "redirect:/login";
 
+        Integer userId = (ownerId != null ? ownerId : currentUserId);
+        if (userId == null) {
+            return "redirect:/login";
+        }
 
         locations.add(userId, new LocationCreateDto(locationName, latitude, longitude));
-
 
         return (next != null && !next.isBlank()) ? "redirect:" + next : "redirect:/profile";
     }
 
-    /** Удаление локации */
+
     @PostMapping("/{id}/delete")
     public String delete(
-            @RequestAttribute(name = "currentUserId", required = false) Integer userId,
-            @PathVariable("id") int id,
+            @RequestAttribute(name = "currentUserId", required = false) Integer currentUserId,
+            @RequestParam(value = "ownerId", required = false) Integer ownerId,
+            @PathVariable("id") int locationId,
             @RequestParam(value = "next", required = false) String next
     ) {
-        if (userId == null) return "redirect:/login";
+        Integer userId = (ownerId != null ? ownerId : currentUserId);
+        if (userId == null) {
+            return "redirect:/login";
+        }
 
-        locations.delete(userId, id);
+        locations.delete(userId, locationId);
 
         return (next != null && !next.isBlank()) ? "redirect:" + next : "redirect:/profile";
     }

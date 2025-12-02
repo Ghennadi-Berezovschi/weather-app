@@ -24,36 +24,27 @@ public class UserController {
         this.locationService = locationService;
     }
 
-    /** Список пользователей */
+
     @GetMapping
     public String list(Model model) {
         model.addAttribute("allUsers", userService.findAllUsers());
         return "users/list";
     }
 
-    /** Детальная страница пользователя */
+
     @GetMapping("/{id}")
-    public String detail(@PathVariable("id") int id,
-                         @RequestAttribute(name = "currentUserId", required = false) Integer currentUserId,
-                         Model model) {
+    public String detail(@PathVariable("id") int id, Model model) {
         return userService.findById(id)
                 .map(user -> {
                     model.addAttribute("user", user);
-
-                    // Локации ТЕКУЩЕГО залогиненного пользователя (а не того, чью карточку смотрим)
-                    if (currentUserId != null) {
-                        model.addAttribute("myLocations", locationService.list(currentUserId));
-                    }
-
-                    // URL для возврата после add/delete
+                    model.addAttribute("userLocations", locationService.list(id));
                     model.addAttribute("nextUrl", "/users/" + id);
-
                     return "users/detail";
                 })
                 .orElse("redirect:/users");
     }
 
-    /** Форма редактирования */
+
     @GetMapping("/{id}/update")
     public String updateForm(@PathVariable("id") int id, Model model) {
         return userService.findDtoById(id)

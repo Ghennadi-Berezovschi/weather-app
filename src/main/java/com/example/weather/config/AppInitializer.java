@@ -10,30 +10,30 @@ public class AppInitializer extends AbstractAnnotationConfigDispatcherServletIni
 
     @Override
     protected Class<?>[] getRootConfigClasses() {
-        return new Class<?>[]{ RootConfig.class };
+        return new Class<?>[]{RootConfig.class};
     }
 
     @Override
     protected Class<?>[] getServletConfigClasses() {
-        return new Class<?>[]{ WebMvcConfig.class };
+        return new Class<?>[]{WebMvcConfig.class};
     }
 
     @Override
     protected String[] getServletMappings() {
-        return new String[]{ "/" };
+        return new String[]{"/"};
     }
 
     @Override
     protected Filter[] getServletFilters() {
         var encoding = new CharacterEncodingFilter("UTF-8", true);
-        var hidden   = new HiddenHttpMethodFilter();
-        var csrfGen  = new com.example.weather.security.CsrfTokenFilter();
-        var csrfVal  = new com.example.weather.security.CsrfValidationFilter();
+        var hidden = new HiddenHttpMethodFilter();
+        var csrfGen = new com.example.weather.security.CsrfTokenFilter();
+        var csrfVal = new com.example.weather.security.CsrfValidationFilter();
 
-        // Подключаем бин фильтра из Spring-контекста по имени "currentUserFilter"
-        var current  = new DelegatingFilterProxy("currentUserFilter");
+
+        var current = new DelegatingFilterProxy("currentUserFilter");
         ((DelegatingFilterProxy) current).setTargetFilterLifecycle(true);
 
-        return new Filter[]{ encoding, csrfGen, csrfVal, hidden, current };
+        return new Filter[]{encoding, csrfGen, csrfVal, hidden, current};
     }
 }

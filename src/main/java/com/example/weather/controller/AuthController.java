@@ -19,10 +19,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Контроллер аутентификации/регистрации и профиль пользователя.
- * ВАЖНО: эндпоинтов /locations здесь НЕТ — они вынесены в LocationWebController.
- */
+
 @Controller
 public class AuthController {
 
@@ -50,8 +47,7 @@ public class AuthController {
                                @RequestParam(value = "autoLogin", required = false, defaultValue = "true") boolean autoLogin,
                                Model model,
                                @RequestAttribute(name = "currentUserId", required = false) Integer userId) {
-        // Если уже залогинен — можно сразу в профиль (по желанию оставь редирект)
-        // if (userId != null) return "redirect:/profile";
+
 
         if (!model.containsAttribute("registerForm")) {
             model.addAttribute("registerForm", new UserLoginAndRegisterDto("", ""));
@@ -80,11 +76,11 @@ public class AuthController {
             var user = userService.registerUser(dto);
 
             if (autoLogin) {
-                // Создадим новую сессию/куку SID
+
                 sidService.rotateSidForUser(request, response, user.id());
             }
 
-            // Вернуться по next или на профиль
+
             return (next != null && !next.isBlank()) ? "redirect:" + next : "redirect:/profile";
         } catch (IllegalArgumentException ex) {
             // Превратим бизнес-ошибки в глобальную ошибку формы
@@ -138,7 +134,7 @@ public class AuthController {
         }
     }
 
-    // ---------- PROFILE (защищённая страница) ----------
+    // ---------- PROFILE ----------
 
     @GetMapping("/profile")
     public String profile(Model model,
@@ -167,10 +163,8 @@ public class AuthController {
             }
         });
 
-        // Стереть cookie
         sidService.expireSidCookie(response, request);
 
-        // Сбросить HttpSession (на всякий случай)
         var httpSession = request.getSession(false);
         if (httpSession != null) {
             httpSession.invalidate();

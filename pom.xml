@@ -9,11 +9,11 @@
     <packaging>war</packaging>
 
     <properties>
-        <!-- Java / Encoding -->
+
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- Library versions -->
+
         <spring.framework.version>6.1.5</spring.framework.version>
         <thymeleaf.version>3.1.2.RELEASE</thymeleaf.version>
         <thymeleaf.spring.version>3.1.2.RELEASE</thymeleaf.spring.version>
@@ -24,7 +24,7 @@
         <hibernate.validator.version>8.0.1.Final</hibernate.validator.version>
         <logback.version>1.5.7</logback.version>
 
-        <!-- DB props (можно переопределять -Ddb.url=..., и т.п.) -->
+
         <db.url>jdbc:postgresql://127.0.0.1:5434/weather_app?currentSchema=public</db.url>
         <db.user>weather_user</db.user>
         <db.pass>weather_pass</db.pass>
@@ -33,14 +33,14 @@
     </properties>
 
     <dependencies>
-        <!-- Spring MVC -->
+
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
             <version>${spring.framework.version}</version>
         </dependency>
 
-        <!-- JDBC + TX + AOP -->
+
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-jdbc</artifactId>
@@ -57,7 +57,7 @@
             <version>${spring.framework.version}</version>
         </dependency>
 
-        <!-- Thymeleaf -->
+
         <dependency>
             <groupId>org.thymeleaf</groupId>
             <artifactId>thymeleaf</artifactId>
@@ -69,21 +69,21 @@
             <version>${thymeleaf.spring.version}</version>
         </dependency>
 
-        <!-- Validation -->
+
         <dependency>
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
             <version>${hibernate.validator.version}</version>
         </dependency>
 
-        <!-- JSON -->
+
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
         </dependency>
 
-        <!-- DB: Hikari + Postgres -->
+
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
@@ -95,7 +95,7 @@
             <version>${postgresql.version}</version>
         </dependency>
 
-        <!-- Flyway runtime -->
+
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
@@ -107,14 +107,14 @@
             <version>${flyway.version}</version>
         </dependency>
 
-        <!-- Password hashing (без Spring Security Web) -->
+
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
             <version>6.3.1</version>
         </dependency>
 
-        <!-- Servlet API (даёт контейнер) -->
+
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -122,28 +122,28 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Logging -->
+
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
             <version>${logback.version}</version>
         </dependency>
 
-        <!-- Lombok (optional) -->
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>1.18.32</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Spring context: @Component, @Scheduled, @EnableScheduling -->
+
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
             <version>${spring.framework.version}</version>
         </dependency>
 
-        <!-- EL-выражения (часто нужны транзитивно для контекста/SpEL) -->
+
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-expression</artifactId>
@@ -155,7 +155,7 @@
     <build>
         <finalName>weather-app</finalName>
         <plugins>
-            <!-- Компилятор: сохраняем имена параметров -->
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -167,7 +167,7 @@
                 </configuration>
             </plugin>
 
-            <!-- WAR упаковка -->
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
@@ -177,7 +177,7 @@
                 </configuration>
             </plugin>
 
-            <!-- Flyway Maven Plugin -->
+
             <plugin>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
@@ -187,7 +187,7 @@
                     <user>${db.user}</user>
                     <password>${db.pass}</password>
 
-                    <!-- Ищем миграции и в classpath, и в исходниках (на всякий случай) -->
+
                     <locations>
                         <location>${flyway.locations}</location>
                         <location>filesystem:src/main/resources/db/migration</location>

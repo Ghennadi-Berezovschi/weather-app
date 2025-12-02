@@ -1,11 +1,21 @@
 package com.example.weather.dao;
- import com.example.weather.model.Session;
-import org.springframework.jdbc.core.JdbcTemplate; import org.springframework.stereotype.Repository;
-import java.sql.Timestamp; import java.time.Instant; import java.util.*; import java.util.UUID;
+
+import com.example.weather.model.Session;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.*;
+import java.util.UUID;
+
 @Repository
 public class JdbcSessionDao implements SessionDao {
     private final JdbcTemplate jdbc;
-    public JdbcSessionDao(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    public JdbcSessionDao(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
 
     @Override
     public void createSession(UUID id, int userId, Instant expiresAt) {
@@ -29,11 +39,13 @@ public class JdbcSessionDao implements SessionDao {
         return list.stream().findFirst();
     }
 
-    @Override public void deleteSession(UUID id) {
+    @Override
+    public void deleteSession(UUID id) {
         jdbc.update("DELETE FROM sessions WHERE id = ?", id);
     }
 
-    @Override public int purgeExpired(Instant now) {
+    @Override
+    public int purgeExpired(Instant now) {
         return jdbc.update("DELETE FROM sessions WHERE expires_at <= ?", Timestamp.from(now));
     }
 

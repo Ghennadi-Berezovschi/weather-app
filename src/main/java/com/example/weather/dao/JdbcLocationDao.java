@@ -5,10 +5,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Repository
-public class JdbcLocationDao implements LocationDao {
+public  class JdbcLocationDao implements LocationDao {
 
     private final JdbcTemplate jdbc;
 
@@ -18,30 +20,20 @@ public class JdbcLocationDao implements LocationDao {
 
     @Override
     public int createLocation(int userId, String name, BigDecimal latitude, BigDecimal longitude) {
-        // попытка вставки: может не вернуть строку
-        List<Integer> ids = jdbc.query(
+
+        // ВАЖНО: только один запрос, который ВСЕГДА возвращает id
+        Integer id = jdbc.queryForObject(
                 "INSERT INTO public.locations(user_id, name, latitude, longitude) " +
                         "VALUES (?, ?, ?, ?) " +
-                        "ON CONFLICT (user_id, latitude, longitude) DO NOTHING " +
+                        "ON CONFLICT (user_id, latitude, longitude) DO UPDATE " +
+                        "    SET name = EXCLUDED.name " +
                         "RETURNING id",
-                (rs, i) -> rs.getInt(1),
+                Integer.class,
                 userId, name, latitude, longitude
         );
 
-        if (!ids.isEmpty()) {
-            return ids.get(0); // новая запись
-        }
-
-        // дубликат — вернём id уже существующей
-        return Objects.requireNonNull(
-                jdbc.queryForObject(
-                        "SELECT id FROM public.locations WHERE user_id = ? AND latitude = ? AND longitude = ?",
-                        Integer.class, userId, latitude, longitude
-                ),
-                "Existing location id not found"
-        );
+        return Objects.requireNonNull(id, "Location id not returned");
     }
-
 
     @Override
     public List<Location> findByUser(int userId) {

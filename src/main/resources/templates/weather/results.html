@@ -1,0 +1,43 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Results</title></head>
+<body>
+<h1 th:text="'Results for: ' + ${q}">Results</h1>
+
+<div th:if="${#lists.isEmpty(results)}"><em>No results</em></div>
+
+<table th:if="${!#lists.isEmpty(results)}" border="1" cellpadding="6">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Lat</th>
+        <th>Lon</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${results}">
+        <td th:text="${r.name()}">City</td>
+        <td th:text="${r.latitude()}">0</td>
+        <td th:text="${r.longitude()}">0</td>
+        <td>
+            <a th:href="@{|/weather/current?lat=${r.latitude()}&lon=${r.longitude()}|}">View</a>
+            &nbsp;|&nbsp;
+            <form th:action="@{/locations}" method="post" style="display:inline">
+                <input type="hidden" name="locationName" th:value="${r.name()}">
+                <input type="hidden" name="latitude" th:value="${r.latitude()}">
+                <input type="hidden" name="longitude" th:value="${r.longitude()}">
+                <input type="hidden" name="next" th:value="@{|/weather/search/results?q=${q}|}">
+                <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
+                <button type="submit">Save</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<p><a th:href="@{/weather/search}">Back</a></p>
+</body>
+</html>

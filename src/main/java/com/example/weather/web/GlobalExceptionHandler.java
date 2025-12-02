@@ -10,6 +10,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(UserNotFoundException.class)
     public String handleUserNotFound(UserNotFoundException ex, RedirectAttributes ra) {
         ra.addFlashAttribute("msg", "User not found");
@@ -22,11 +23,6 @@ public class GlobalExceptionHandler {
         return "redirect:/users";
     }
 
-    @ExceptionHandler(Exception.class)
-    public String handleAny(Exception ex, RedirectAttributes ra) {
-        ra.addFlashAttribute("msg", "Unexpected error");
-        return "redirect:/users";
-    }
     @ExceptionHandler(LocationAlreadyExistsException.class)
     public String handleLocationExists(LocationAlreadyExistsException ex, RedirectAttributes ra) {
         ra.addFlashAttribute("err", "Location already exists");
@@ -40,4 +36,9 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(Exception.class)
+    public String handleAny(Exception ex) {
+        ex.printStackTrace();
+        return "redirect:/users";
+    }
 }

@@ -1,11 +1,13 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head><meta charset="UTF-8"><title>Update user</title></head>
+<head>
+    <meta charset="UTF-8">
+    <title>Update user</title></head>
 <body>
 <h1 th:text="'Update user #' + ${userId}">Update</h1>
 
 <form th:action="@{|/users/${userId}/update|}" method="post" th:object="${form}">
-    <!-- CSRF -->
+
     <input type="hidden" name="_csrf" th:value="${session.CSRF_TOKEN}">
 
     <div>

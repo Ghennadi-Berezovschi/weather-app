@@ -8,4 +8,5 @@ public record LocationResponseDto(
         String locationName,
         BigDecimal latitude,
         BigDecimal longitude
-) {}
+) {
+}

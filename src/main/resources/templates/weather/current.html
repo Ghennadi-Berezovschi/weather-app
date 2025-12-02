@@ -1,0 +1,35 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="UTF-8"><title>Current weather</title></head>
+<body>
+<h1>Current weather</h1>
+
+<div th:if="${wx == null}"><em>No data</em></div>
+
+<div th:if="${wx != null}">
+    <p><b>Coords:</b> (<span th:text="${lat}">0</span>, <span th:text="${lon}">0</span>)</p>
+
+    <p th:if="${wx.weather() != null and !wx.weather().isEmpty()}">
+        <b>Conditions:</b>
+        <span th:text="${wx.weather().get(0).main()}">Clear</span> —
+        <span th:text="${wx.weather().get(0).description()}">clear sky</span>
+    </p>
+
+    <p th:if="${wx.main() != null}">
+        <b>Temp:</b> <span th:text="${wx.main().temp()}">0</span> °C
+        &nbsp;|&nbsp; <b>Feels like:</b> <span th:text="${wx.main().feelsLike()}">0</span> °C
+        &nbsp;|&nbsp; <b>Humidity:</b> <span th:text="${wx.main().humidity()}">0</span> %
+        &nbsp;|&nbsp; <b>Pressure:</b> <span th:text="${wx.main().pressure()}">0</span> hPa
+    </p>
+
+    <p th:if="${wx.wind() != null}">
+        <b>Wind:</b> <span th:text="${wx.wind().speed()}">0</span> m/s
+    </p>
+</div>
+
+<p>
+    <a th:href="@{/weather/search}">Search again</a> ·
+    <a th:href="@{/profile}">Back to profile</a>
+</p>
+</body>
+</html>

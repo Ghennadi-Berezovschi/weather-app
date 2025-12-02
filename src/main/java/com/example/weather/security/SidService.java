@@ -26,24 +26,30 @@ public class SidService {
         this.sessionDao = sessionDao;
     }
 
-    /** Прочитать SID из cookie как UUID */
+
     public Optional<UUID> readSid(HttpServletRequest req) {
         Cookie[] cookies = req.getCookies();
         if (cookies == null) return Optional.empty();
         for (Cookie c : cookies) {
             if (SID_COOKIE.equals(c.getName())) {
-                try { return Optional.of(UUID.fromString(c.getValue())); }
-                catch (IllegalArgumentException ignored) { return Optional.empty(); }
+                try {
+                    return Optional.of(UUID.fromString(c.getValue()));
+                } catch (IllegalArgumentException ignored) {
+                    return Optional.empty();
+                }
             }
         }
         return Optional.empty();
     }
 
-    /** Создать новый SID пользователю, удалить старый (если есть), выставить cookie */
+
     public void rotateSidForUser(HttpServletRequest request, HttpServletResponse response, int userId) {
 
         readSid(request).ifPresent(old -> {
-            try { sessionDao.deleteSession(old); } catch (Exception ignored) {}
+            try {
+                sessionDao.deleteSession(old);
+            } catch (Exception ignored) {
+            }
         });
 
         UUID newSid = UUID.randomUUID();
@@ -53,7 +59,7 @@ public class SidService {
         setSidCookie(response, request, newSid.toString(), DEFAULT_TTL);
     }
 
-    /** Погасить SID cookie и (если надо) удалить запись в БД снаружи */
+
     public void expireSidCookie(HttpServletResponse response, HttpServletRequest request) {
         String set = SID_COOKIE + "=; Path=/; Max-Age=0" +
                 (isHttps(request) ? "; Secure" : "") + "; HttpOnly; SameSite=Lax";
@@ -69,7 +75,7 @@ public class SidService {
 
     public void refreshSidCookie(HttpServletResponse response, HttpServletRequest request, UUID sid, Duration ttl) {
         setSidCookie(response, request, sid.toString(), ttl);
-        sessionDao.updateExpiry(sid, Instant.now().plus(ttl)); // синхронизация с БД
+        sessionDao.updateExpiry(sid, Instant.now().plus(ttl));
     }
 
     private void setSidCookie(HttpServletResponse response, HttpServletRequest request, String value, Duration ttl) {

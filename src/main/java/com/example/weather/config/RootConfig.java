@@ -31,15 +31,11 @@ import com.example.weather.security.CurrentUserFilter;
 @EnableScheduling
 @PropertySource(value = "classpath:application.properties", ignoreResourceNotFound = true)
 
-@ComponentScan(basePackages = {
-        "com.example.weather.dao",
-        "com.example.weather.service",
-        "com.example.weather.jobs",
-        "com.example.weather.security"
-})
+
+@ComponentScan("com.example.weather")
 public class RootConfig {
 
-    /** Берём значение из ENV → application.properties → default */
+
     private static String get(Environment env, String key, String def) {
         String v = System.getenv(key);
         if (v != null && !v.isBlank()) return v;
@@ -47,18 +43,18 @@ public class RootConfig {
         return (v == null || v.isBlank()) ? def : v;
     }
 
-    /** DataSource (HikariCP) */
+
     @Bean
     public DataSource dataSource(Environment env) {
         HikariConfig cfg = new HikariConfig();
 
-        // === Настройки подключения к PostgreSQL ===
+
         String url = get(env, "DB_URL", "jdbc:postgresql://127.0.0.1:5434/weather_app");
         String user = get(env, "DB_USER", "weather_user");
         String pass = get(env, "DB_PASS", "weather_pass");
         String schema = get(env, "DB_SCHEMA", "public");
 
-        // Если в URL нет схемы — добавляем currentSchema=public
+
         if (!url.matches(".*[?&]currentSchema=.*")) {
             url += (url.contains("?") ? "&" : "?") + "currentSchema=" + schema;
         }
@@ -69,20 +65,19 @@ public class RootConfig {
         cfg.setDriverClassName("org.postgresql.Driver");
         cfg.setSchema(schema);
 
-        // === Рекомендуемые параметры пула ===
+
         cfg.setMaximumPoolSize(5);
         cfg.setConnectionTimeout(10000);
         cfg.setIdleTimeout(60000);
         cfg.setMaxLifetime(1800000);
 
-        System.out.println("✅ DB URL: " + cfg.getJdbcUrl());
-        System.out.println("✅ Schema: " + cfg.getSchema());
+        System.out.println(" DB URL: " + cfg.getJdbcUrl());
+        System.out.println(" Schema: " + cfg.getSchema());
 
         return new HikariDataSource(cfg);
     }
 
 
-    /** Flyway миграции (запуск при старте) */
     @Bean(initMethod = "migrate")
     public Flyway flyway(DataSource ds, Environment env) {
         String schema = env.getProperty("DB_SCHEMA", "public");
@@ -90,34 +85,55 @@ public class RootConfig {
 
         return Flyway.configure()
                 .dataSource(ds)
-                .schemas(schema)                 // гарантируем работу в нужной схеме
-                .locations(locations)            // где лежат .sql
-                .baselineOnMigrate(true)         // если БД не пустая — поставить baseline и ехать дальше
-                .cleanDisabled(true)             // в проде чистку выключаем
+                .schemas(schema)
+                .locations(locations)
+                .baselineOnMigrate(true)
+                .cleanDisabled(true)
                 .validateOnMigrate(true)
                 .outOfOrder(false)
                 .loggers("slf4j")
                 .load();
     }
 
-    /** JDBC helpers */
-    @Bean public JdbcTemplate jdbcTemplate(DataSource ds) { return new JdbcTemplate(ds); }
-    @Bean public NamedParameterJdbcTemplate namedJdbc(DataSource ds) { return new NamedParameterJdbcTemplate(ds); }
 
-    /** Транзакционный менеджер */
-    @Bean public DataSourceTransactionManager transactionManager(DataSource ds) { return new DataSourceTransactionManager(ds); }
+    @Bean
+    public JdbcTemplate jdbcTemplate(DataSource ds) {
+        return new JdbcTemplate(ds);
+    }
 
-    /** Утилиты */
-    @Bean public org.springframework.web.client.RestTemplate restTemplate() { return new org.springframework.web.client.RestTemplate(); }
-    @Bean public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean public Clock clock() { return Clock.systemUTC(); }
+    @Bean
+    public NamedParameterJdbcTemplate namedJdbc(DataSource ds) {
+        return new NamedParameterJdbcTemplate(ds);
+    }
 
-    // ---------- ВАЖНО: бин фильтра текущего пользователя ----------
 
-    /**
-     * Фильтр будет создан как Spring-бин с зависимостями.
-     * Имя бина "currentUserFilter" используется в DelegatingFilterProxy в AppInitializer.
-     */
+    @Bean
+    public DataSourceTransactionManager transactionManager(DataSource ds) {
+        return new DataSourceTransactionManager(ds);
+    }
+
+
+    @Bean
+    public org.springframework.web.client.RestTemplate restTemplate() {
+        return new org.springframework.web.client.RestTemplate();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public Clock clock() {
+        return Clock.systemUTC();
+    }
+
+    @Bean
+    public com.fasterxml.jackson.databind.ObjectMapper objectMapper() {
+        return new com.fasterxml.jackson.databind.ObjectMapper();
+    }
+
+
     @Bean(name = "currentUserFilter")
     public Filter currentUserFilter(SessionDao sessionDao, UserDao userDao, SidService sidService) {
         return new CurrentUserFilter(sessionDao, userDao, sidService);
